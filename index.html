@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GREEN AI – Trợ lý phân loại rác thông minh</title>
+  <meta name="description" content="Ứng dụng AI nhận diện và hướng dẫn phân loại rác cho học sinh THCS, chạy ngay trên trình duyệt.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ ĐẦU TRANG ============ -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">♻️</span>
+        <div>
+          <h1>GREEN AI</h1>
+          <p>Trợ lý phân loại rác thông minh</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#nhan-dien">Nhận diện</a>
+        <a href="#thong-ke">Thống kê</a>
+        <a href="#huong-dan">Cách phân loại</a>
+        <a href="#y-nghia">Ý nghĩa</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ GIỚI THIỆU NGẮN ============ -->
+    <section class="hero">
+      <div class="container">
+        <h2>Cùng nhau xây dựng trường học <span>xanh – sạch – đẹp</span></h2>
+        <p>Đưa món rác trước camera, AI sẽ cho biết đó là <b>rác nhựa</b>, <b>giấy</b> hay <b>rác hữu cơ</b> và hướng dẫn em bỏ rác đúng cách.</p>
+      </div>
+    </section>
+
+    <!-- ============ NHẬN DIỆN ============ -->
+    <section id="nhan-dien" class="container section">
+      <div class="grid-2">
+
+        <!-- Khung camera -->
+        <div class="card">
+          <h3 class="card-title">📷 Camera nhận diện</h3>
+
+          <div class="camera-box" id="camera-box">
+            <video id="video" playsinline muted autoplay></video>
+            <img id="preview-img" alt="Ảnh đang nhận diện" hidden>
+            <div class="camera-placeholder" id="camera-placeholder">
+              <span>📷</span>
+              <p>Nhấn “Bật camera” để bắt đầu</p>
+            </div>
+            <div class="scan-frame" aria-hidden="true"></div>
+          </div>
+
+          <div class="progress-wrap" title="Thanh xác nhận: giữ vật ổn định để được ghi vào thống kê">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <p class="hint" id="progress-hint">Giữ vật cố định trước camera khoảng 1–2 giây để hệ thống ghi nhận.</p>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-start" disabled>▶ Bật camera</button>
+            <button class="btn btn-ghost" id="btn-stop" disabled>⏹ Tắt camera</button>
+            <button class="btn btn-ghost" id="btn-switch" disabled>🔄 Đổi camera</button>
+            <label class="btn btn-ghost" for="file-input" id="btn-upload" aria-disabled="true">🖼️ Chọn ảnh</label>
+            <input type="file" id="file-input" accept="image/*" hidden>
+          </div>
+
+          <div class="status" id="model-status" role="status">⏳ Đang tải mô hình AI…</div>
+        </div>
+
+        <!-- Kết quả -->
+        <div class="card" id="result-card">
+          <h3 class="card-title">🔎 Kết quả nhận diện</h3>
+
+          <div class="result-main" id="result-main" data-state="idle">
+            <div class="result-icon" id="result-icon">🌱</div>
+            <div class="result-text">
+              <div class="result-name" id="result-name">Chưa có kết quả</div>
+              <div class="result-conf" id="result-conf">Hãy bật camera hoặc chọn một ảnh</div>
+            </div>
+          </div>
+
+          <div class="conf-meter" aria-hidden="true">
+            <div class="conf-meter-fill" id="conf-meter-fill"></div>
+          </div>
+
+          <div class="guide-box" id="guide-box" hidden>
+            <div class="guide-bin" id="guide-bin"></div>
+            <ul class="guide-list" id="guide-list"></ul>
+          </div>
+
+          <h4 class="sub-title">Xác suất từng nhóm</h4>
+          <div class="prob-list" id="prob-list"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ THỐNG KÊ ============ -->
+    <section id="thong-ke" class="container section">
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">📊 Bảng thống kê số lần nhận diện</h3>
+          <button class="btn btn-small btn-ghost" id="btn-reset">🗑️ Xóa thống kê</button>
+        </div>
+
+        <div class="stats-total">
+          Tổng số lần ghi nhận: <b id="stat-total">0</b>
+        </div>
+
+        <div class="table-scroll">
+          <table class="stats-table">
+            <thead>
+              <tr><th>Loại rác</th><th>Số lần</th><th>Tỉ lệ</th><th class="col-bar">Biểu đồ</th></tr>
+            </thead>
+            <tbody id="stats-body"></tbody>
+          </table>
+        </div>
+
+        <h4 class="sub-title">Lịch sử gần đây</h4>
+        <ul class="history" id="history">
+          <li class="muted">Chưa có lần nhận diện nào.</li>
+        </ul>
+        <p class="hint">Số liệu được lưu ngay trên thiết bị này (không gửi đi đâu).</p>
+      </div>
+    </section>
+
+    <!-- ============ HƯỚNG DẪN PHÂN LOẠI ============ -->
+    <section id="huong-dan" class="container section">
+      <h3 class="section-title">🗂️ Bỏ rác đúng cách</h3>
+      <div class="grid-3" id="guide-cards"></div>
+    </section>
+
+    <!-- ============ Ý NGHĨA ============ -->
+    <section id="y-nghia" class="container section">
+      <h3 class="section-title">🌍 Vì sao em cần phân loại rác ở trường?</h3>
+      <div class="grid-3">
+        <article class="card info-card">
+          <div class="info-icon">🏫</div>
+          <h4>Trường học sạch đẹp</h4>
+          <p>Rác được bỏ đúng nơi giúp sân trường, hành lang và lớp học luôn gọn gàng, thoáng mát, tạo môi trường học tập dễ chịu cho mọi người.</p>
+        </article>
+        <article class="card info-card">
+          <div class="info-icon">♻️</div>
+          <h4>Giảm – Tái sử dụng – Tái chế</h4>
+          <p>Nhựa và giấy sạch có thể được tái chế. Rác hữu cơ có thể ủ thành phân bón cho vườn trường. Phân loại đúng là bước đầu của tái chế.</p>
+        </article>
+        <article class="card info-card">
+          <div class="info-icon">🌊</div>
+          <h4>Bảo vệ biển và sông ngòi</h4>
+          <p>Rác nhựa không được xử lý có thể theo cống, sông ra biển, ảnh hưởng đến sinh vật và cảnh quan. Hải Phòng là thành phố biển, mỗi hành động nhỏ của em đều có ý nghĩa.</p>
+        </article>
+      </div>
+
+      <div class="card pledge">
+        <h4>🌿 Cam kết xanh của học sinh</h4>
+        <ul>
+          <li>Em nhặt và bỏ rác đúng thùng, đúng loại.</li>
+          <li>Em hạn chế đồ nhựa dùng một lần: mang bình nước và hộp cơm cá nhân.</li>
+          <li>Em nhắc bạn bè cùng giữ gìn lớp học và sân trường sạch đẹp.</li>
+          <li>Em dùng giấy tiết kiệm: tận dụng cả hai mặt giấy.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><b>GREEN AI</b> – Sản phẩm giáo dục bảo vệ môi trường học đường.</p>
+      <p class="small">Mô hình AI chạy trực tiếp trong trình duyệt của em; hình ảnh từ camera không được gửi lên máy chủ. Kết quả chỉ mang tính hỗ trợ học tập, em hãy tuân theo hướng dẫn phân loại rác của nhà trường và địa phương.</p>
+    </div>
+  </footer>
+
+  <!-- Thư viện AI (miễn phí, không cần API key) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+
+  <!-- Cấu hình và mã chính -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
